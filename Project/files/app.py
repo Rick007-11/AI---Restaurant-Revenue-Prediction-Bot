@@ -6,19 +6,24 @@ import plotly.graph_objects as go
 
 st.set_page_config(page_title="Restaurant Revenue Predictor", page_icon="🍽️", layout="wide")
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 @st.cache_resource
 def load_artifacts():
     """Load the model trained in the notebook. If it can't be loaded (e.g. library
     version mismatch), quickly retrain a model from restaurant_data.csv."""
     try:
-        return joblib.load("model.joblib"), joblib.load("meta.joblib")
+        return (
+            joblib.load(os.path.join(BASE_DIR, "model.joblib")),
+            joblib.load(os.path.join(BASE_DIR, "meta.joblib")),
+        )
     except Exception:
         from sklearn.compose import ColumnTransformer
         from sklearn.ensemble import GradientBoostingRegressor
         from sklearn.pipeline import Pipeline
         from sklearn.preprocessing import OneHotEncoder, StandardScaler
-        df = pd.read_csv("restaurant_data.csv")
+        df = pd.read_csv(os.path.join(BASE_DIR, "restaurant_data.csv"))
         X, y = df.drop(columns="Monthly_Revenue"), df["Monthly_Revenue"]
         cat = X.select_dtypes("object").columns.tolist()
         num = X.select_dtypes("number").columns.tolist()
